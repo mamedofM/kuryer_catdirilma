@@ -24,3 +24,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t kuryer-app .
+        semgrep:
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - run: semgrep scan --config p/python --error
+
+  trivy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm -v "$PWD":/project aquasec/trivy:latest fs --severity HIGH,CRITICAL --exit-code 1 /project
