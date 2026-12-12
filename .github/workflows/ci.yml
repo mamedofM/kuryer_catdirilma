@@ -24,7 +24,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t kuryer-app .
-        semgrep:
+
+  semgrep:
     runs-on: ubuntu-latest
     container:
       image: semgrep/semgrep
