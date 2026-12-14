@@ -36,3 +36,14 @@ def list_orders(
             (status,),
         ).fetchall()
     return [dict(row) for row in rows]
+
+
+def update_status(
+    connection: sqlite3.Connection, order_id: int, old_status: str, new_status: str
+) -> bool:
+    # commit çağıran tərəfdədir (statuses modulu)
+    cursor = connection.execute(
+        "UPDATE orders SET status = ? WHERE id = ? AND status = ?",
+        (new_status, order_id, old_status),
+    )
+    return cursor.rowcount == 1
