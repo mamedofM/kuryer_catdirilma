@@ -22,3 +22,8 @@ class OrderCreate(BaseModel):
 @router.post("", status_code=201)
 def create_order(payload: OrderCreate, db: Db) -> dict:
     return repository.create_order(db, payload.address, payload.recipient_name)
+
+
+@router.get("")
+def list_orders(db: Db, status: str | None = None) -> list[dict]:
+    return repository.list_orders(db, status)
