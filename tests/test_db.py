@@ -27,7 +27,11 @@ def test_migrations_are_applied_only_once(connection):
     first = run_migrations(connection)
     second = run_migrations(connection)
 
-    assert first == ["001_create_orders.sql", "002_create_couriers.sql"]
+    assert first == [
+        "001_create_orders.sql",
+        "002_create_couriers.sql",
+        "003_create_status_history.sql",
+    ]
     assert second == []
 
 
