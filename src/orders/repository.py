@@ -19,3 +19,20 @@ def get_order(connection: sqlite3.Connection, order_id: int) -> dict | None:
         (order_id,),
     ).fetchone()
     return dict(row) if row else None
+
+
+def list_orders(
+    connection: sqlite3.Connection, status: str | None = None
+) -> list[dict]:
+    if status is None:
+        rows = connection.execute(
+            "SELECT id, address, recipient_name, status, created_at "
+            "FROM orders ORDER BY id"
+        ).fetchall()
+    else:
+        rows = connection.execute(
+            "SELECT id, address, recipient_name, status, created_at "
+            "FROM orders WHERE status = ? ORDER BY id",
+            (status,),
+        ).fetchall()
+    return [dict(row) for row in rows]
