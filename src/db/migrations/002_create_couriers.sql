@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS couriers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    phone TEXT
+);
