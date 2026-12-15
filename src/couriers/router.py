@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from src.couriers.repository import CourierRepository
 from src.db.dependencies import get_db
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("app.couriers")
 router = APIRouter(prefix="/couriers", tags=["couriers"])
 
 DbConn = Annotated[sqlite3.Connection, Depends(get_db)]

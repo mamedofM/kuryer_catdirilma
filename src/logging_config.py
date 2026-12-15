@@ -1,5 +1,8 @@
 import json
 import logging
+import time
+
+from fastapi import FastAPI, Request
 
 
 class JsonFormatter(logging.Formatter):
@@ -22,3 +25,25 @@ def setup_logging():
     logger.setLevel(logging.INFO)
     logger.handlers = [handler]
     return logger
+
+
+def add_request_logging(app: FastAPI) -> None:
+    logger = logging.getLogger("app.requests")
+
+    @app.middleware("http")
+    async def log_requests(request: Request, call_next):
+        start = time.perf_counter()
+        response = await call_next(request)
+        duration_ms = round((time.perf_counter() - start) * 1000, 2)
+        logger.info(
+            "request",
+            extra={
+                "extra_data": {
+                    "method": request.method,
+                    "path": request.url.path,
+                    "status": response.status_code,
+                    "duration_ms": duration_ms,
+                }
+            },
+        )
+        return response
