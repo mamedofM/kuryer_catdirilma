@@ -1,0 +1,5 @@
+CREATE TABLE couriers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    phone TEXT
+);
