@@ -31,7 +31,9 @@ def test_migrations_are_applied_only_once(connection):
         "001_create_orders.sql",
         "002_create_couriers.sql",
         "003_create_status_history.sql",
+        "004_add_courier_to_orders.sql",
     ]
+
     assert second == []
 
 
