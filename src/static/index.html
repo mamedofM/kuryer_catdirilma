@@ -1,0 +1,104 @@
+New-Item -ItemType Directory -Force -Path .\src\static | Out-Null
+
+@'
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kuryer Çatdırılma</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 24px auto; padding: 0 16px; background: #f6f7f9; color: #111; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+    .card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+    button { padding: 8px 14px; cursor: pointer; border-radius: 6px; border: 1px solid #333; background: #111; color: #fff; }
+    button.secondary { background: #fff; color: #111; }
+    input { padding: 7px 10px; border: 1px solid #ccc; border-radius: 6px; }
+    pre { background: #111; color: #e6edf3; padding: 12px; border-radius: 6px; overflow: auto; font-size: 13px; }
+    .ok { color: #15803d; font-weight: 600; }
+    .err { color: #b91c1c; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>Kuryer Çatdırılma — Panel</h1>
+  <div class="card">
+    <div class="row">
+      <span>API status: <strong id="health">yoxlanır...</strong></span>
+      <button class="secondary" type="button" onclick="loadAll()">Yenilə</button>
+      <a href="/docs" target="_blank">Swagger (/docs)</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Yeni sifariş</h3>
+    <form id="orderForm" class="row">
+      <input id="customer" placeholder="Müştəri adı" required />
+      <input id="address" placeholder="Ünvan" required />
+      <button type="submit">Yarat</button>
+    </form>
+    <div id="formMsg"></div>
+  </div>
+
+  <div class="card">
+    <h3>Statuslar</h3>
+    <pre id="statusesBox">Yüklənir...</pre>
+  </div>
+
+  <div class="card">
+    <h3>Sifarişlər</h3>
+    <pre id="ordersBox">Yüklənir...</pre>
+  </div>
+
+  <div class="card">
+    <h3>Kuryerlər</h3>
+    <pre id="couriersBox">Yüklənir...</pre>
+  </div>
+
+  <script>
+    async function safeJson(url) {
+      const res = await fetch(url);
+      const text = await res.text();
+      try { return { ok: res.ok, status: res.status, data: JSON.parse(text) }; }
+      catch { return { ok: res.ok, status: res.status, data: text }; }
+    }
+
+    async function loadAll() {
+      const h = await safeJson('/health');
+      const hEl = document.getElementById('health');
+      hEl.textContent = h.ok ? `${h.status} (${JSON.stringify(h.data)})` : `xəta ${h.status}`;
+      hEl.className = h.ok ? 'ok' : 'err';
+
+      const s = await safeJson('/statuses');
+      document.getElementById('statusesBox').textContent = JSON.stringify(s.data, null, 2);
+
+      const o = await safeJson('/orders');
+      document.getElementById('ordersBox').textContent = JSON.stringify(o.data, null, 2);
+
+      const c = await safeJson('/couriers');
+      document.getElementById('couriersBox').textContent = c.ok
+        ? JSON.stringify(c.data, null, 2)
+        : `Endpoint aktiv deyil (${c.status}) — /docs-dan yoxla`;
+    }
+
+    document.getElementById('orderForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        customer_name: document.getElementById('customer').value,
+        address: document.getElementById('address').value
+      };
+      const res = await fetch('/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const msg = document.getElementById('formMsg');
+      msg.textContent = res.ok ? 'Sifariş yaradıldı.' : `Cavab: ${res.status} (/docs-dakı POST /orders sxeminə bax)`;
+      msg.className = res.ok ? 'ok' : 'err';
+      loadAll();
+    });
+
+    loadAll();
+  </script>
+</body>
+</html>
+'@ | Set-Content -Encoding UTF8 .\src\static\index.html
